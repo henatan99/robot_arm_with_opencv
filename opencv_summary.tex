@@ -1,0 +1,218 @@
+\section{OpenCV-Based Robot Arm Control System}
+
+\subsection{System Overview}
+
+This project implements an integrated robot arm control system that combines computer vision using OpenCV with kinematics-based motion control. The system enables a 4-DOF (Degrees of Freedom) robot arm to be controlled through a graphical user interface while providing real-time visual feedback through camera monitoring and color-based object detection.
+
+\subsection{System Architecture}
+
+The system consists of three main components:
+
+\begin{enumerate}
+    \item \textbf{Python Control Software}: A PyQt5-based GUI application that handles kinematics calculations, path planning, and user interaction.
+    \item \textbf{OpenCV Vision Module}: Provides real-time camera feed processing and HSV-based color detection for object tracking.
+    \item \textbf{Arduino Firmware}: Controls the physical servo motors through a PCA9685 PWM driver via I2C communication.
+\end{enumerate}
+
+\subsection{Software Components}
+
+\subsubsection{Kinematics Control Module}
+
+The kinematics module implements both forward and inverse kinematics using Denavit-Hartenberg (DH) parameters:
+
+\begin{itemize}
+    \item \textbf{Forward Kinematics}: Calculates end-effector position from joint angles using DH transformation matrices:
+    \begin{equation}
+        T_i = \begin{bmatrix}
+            \cos\theta_i & -\sin\theta_i\cos\alpha_i & \sin\theta_i\sin\alpha_i & a_i\cos\theta_i \\
+            \sin\theta_i & \cos\theta_i\cos\alpha_i & -\cos\theta_i\sin\alpha_i & a_i\sin\theta_i \\
+            0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+            0 & 0 & 0 & 1
+        \end{bmatrix}
+    \end{equation}
+
+    \item \textbf{Inverse Kinematics}: Uses a hybrid approach combining analytical calculation for the base joint and numerical optimization (grid search + gradient descent) for the remaining joints.
+
+    \item \textbf{Path Planning}: Generates smooth trajectories between waypoints using linear interpolation.
+\end{itemize}
+
+\subsubsection{OpenCV Vision Module}
+
+The vision module provides the following capabilities:
+
+\begin{itemize}
+    \item Real-time camera frame capture and display
+    \item HSV color space conversion for robust color detection
+    \item Configurable HSV thresholds for red object detection
+    \item Morphological operations (opening and closing) for noise reduction
+    \item Contour detection and centroid calculation
+    \item Visual feedback with detected object coordinates
+\end{itemize}
+
+The color detection pipeline follows these steps:
+\begin{enumerate}
+    \item Capture frame from camera using \texttt{cv2.VideoCapture()}
+    \item Convert BGR to HSV color space using \texttt{cv2.cvtColor()}
+    \item Apply color thresholding with \texttt{cv2.inRange()}
+    \item Perform morphological operations to reduce noise
+    \item Find contours using \texttt{cv2.findContours()}
+    \item Calculate centroids using image moments
+\end{enumerate}
+
+\subsubsection{Arduino Communication}
+
+The system communicates with Arduino via serial port at 115200 baud rate. Commands are sent in the format:
+\begin{verbatim}
+angle1,angle2,angle3,angle4\n
+\end{verbatim}
+
+The Arduino firmware uses the Adafruit PWM Servo Driver library to control four servo motors through a PCA9685 module, converting angle values (0-180\textdegree) to appropriate PWM pulse widths (800-2200 $\mu$s).
+
+\subsection{System Flowchart}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm and 2cm,
+    startstop/.style={rectangle, rounded corners, minimum width=2.8cm, minimum height=0.7cm, text centered, draw=black, fill=red!30, font=\small},
+    process/.style={rectangle, minimum width=2.8cm, minimum height=0.7cm, text centered, draw=black, fill=blue!20, font=\small},
+    decision/.style={diamond, minimum width=2cm, minimum height=0.5cm, text centered, draw=black, fill=green!20, aspect=2.5, font=\small},
+    io/.style={trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=2.2cm, minimum height=0.6cm, text centered, draw=black, fill=orange!20, font=\small},
+    arrow/.style={thick,->,>=stealth},
+    label/.style={font=\scriptsize}
+]
+
+% ===== LEFT COLUMN: Main Control Flow =====
+\node (start) [startstop] {Start System};
+\node (init) [process, below=1cm of start] {Initialize GUI};
+\node (connect) [io, below=1cm of init] {Connect Arduino};
+\node (checkconn) [decision, below=1.2cm of connect] {Connected?};
+
+% Mode selection
+\node (mode) [decision, below=1.5cm of checkconn] {Control Mode};
+
+% Manual control - left branch
+\node (manual) [process, below left=1.5cm and 1.5cm of mode] {Joint Sliders};
+\node (fk) [process, below=1cm of manual] {Forward Kinematics};
+
+% Path planning - right branch
+\node (waypoint) [process, below right=1.5cm and 1.5cm of mode] {Record Waypoints};
+\node (ik) [process, below=1cm of waypoint] {Inverse Kinematics};
+\node (pathplan) [process, below=1cm of ik] {Path Planning};
+
+% Merge and output
+\node (update3d) [process, below=2.5cm of mode] {Update 3D Display};
+\node (realtime) [decision, below=1.2cm of update3d] {Real-time?};
+\node (sendcmd) [process, below=1.2cm of realtime] {Send to Arduino};
+\node (pwm) [process, below=1cm of sendcmd] {PWM Generation};
+\node (servo) [io, below=1cm of pwm] {Servo Motors};
+
+% ===== RIGHT COLUMN: Vision Flow =====
+\node (camstart) [startstop, right=5cm of start] {Start Camera};
+\node (capture) [process, below=1cm of camstart] {Capture Frame};
+\node (hsv) [process, below=1cm of capture] {BGR to HSV};
+\node (threshold) [process, below=1cm of hsv] {Color Threshold};
+\node (morph) [process, below=1cm of threshold] {Morphological Ops};
+\node (contour) [process, below=1cm of morph] {Find Contours};
+\node (detect) [decision, below=1.2cm of contour] {Object Found?};
+\node (calcpos) [process, below=1.2cm of detect] {Calculate Centroid};
+\node (draw) [process, below=1cm of calcpos] {Draw Markers};
+\node (display) [io, below=1cm of draw] {Display Feed};
+
+% ===== ARROWS: Main Control Flow =====
+\draw [arrow] (start) -- (init);
+\draw [arrow] (init) -- (connect);
+\draw [arrow] (connect) -- (checkconn);
+\draw [arrow] (checkconn) -- node[right, label] {Yes} (mode);
+\draw [arrow] (checkconn.west) -- ++(-1.2,0) node[above, label] {No} |- (connect.west);
+
+\draw [arrow] (mode.south west) -- node[above left, label] {Manual} (manual.north);
+\draw [arrow] (mode.south east) -- node[above right, label] {Path} (waypoint.north);
+
+\draw [arrow] (manual) -- (fk);
+\draw [arrow] (fk.south) -- ++(0,-0.5) -| (update3d.north west);
+
+\draw [arrow] (waypoint) -- (ik);
+\draw [arrow] (ik) -- (pathplan);
+\draw [arrow] (pathplan.south) -- ++(0,-0.5) -| (update3d.north east);
+
+\draw [arrow] (update3d) -- (realtime);
+\draw [arrow] (realtime) -- node[right, label] {Yes} (sendcmd);
+\draw [arrow] (realtime.west) -- ++(-1.5,0) node[above, label] {No} |- (mode.west);
+
+\draw [arrow] (sendcmd) -- (pwm);
+\draw [arrow] (pwm) -- (servo);
+\draw [arrow] (servo.west) -- ++(-2,0) |- (mode.south west);
+
+% ===== ARROWS: Vision Flow =====
+\draw [arrow] (init.east) -- ++(1,0) |- (camstart.west);
+\draw [arrow] (camstart) -- (capture);
+\draw [arrow] (capture) -- (hsv);
+\draw [arrow] (hsv) -- (threshold);
+\draw [arrow] (threshold) -- (morph);
+\draw [arrow] (morph) -- (contour);
+\draw [arrow] (contour) -- (detect);
+\draw [arrow] (detect) -- node[right, label] {Yes} (calcpos);
+\draw [arrow] (detect.west) -- ++(-0.8,0) node[above, label] {No} |- (draw.west);
+\draw [arrow] (calcpos) -- (draw);
+\draw [arrow] (draw) -- (display);
+\draw [arrow] (display.east) -- ++(0.8,0) |- (capture.east);
+
+\end{tikzpicture}
+\caption{System flowchart showing the integration of kinematics control (left) and OpenCV vision processing (right) with Arduino communication.}
+\label{fig:flowchart}
+\end{figure}
+
+\subsection{Key Features}
+
+\begin{itemize}
+    \item \textbf{3D Visualization}: Real-time 3D rendering of robot arm configuration using Matplotlib
+    \item \textbf{DH Parameter Editor}: Customizable Denavit-Hartenberg parameters for different robot configurations
+    \item \textbf{Waypoint Recording}: Save and load waypoint sequences for repeatable motion paths
+    \item \textbf{Real-time Control}: Direct servo control with minimal latency (100ms delay buffer)
+    \item \textbf{HSV Tuning Interface}: Adjustable color detection parameters for different lighting conditions
+    \item \textbf{Emergency Stop}: Safety feature to immediately halt robot motion
+\end{itemize}
+
+\subsection{Technical Specifications}
+
+\begin{table}[htbp]
+\centering
+\caption{System Technical Specifications}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Degrees of Freedom & 4 (Base, Shoulder, Elbow, Wrist) \\
+Joint Angle Range & 20\textdegree -- 160\textdegree \\
+Serial Baud Rate & 115200 bps \\
+PWM Frequency & 50 Hz \\
+Servo Pulse Range & 800 -- 2200 $\mu$s \\
+Camera Update Rate & $\sim$33 FPS (30ms interval) \\
+IK Tolerance & 5 mm \\
+Link Lengths & 30, 160, 140, 120, 55 mm \\
+\hline
+\end{tabular}
+\label{tab:specs}
+\end{table}
+
+\subsection{Dependencies}
+
+The Python application requires the following libraries:
+\begin{itemize}
+    \item \texttt{numpy} -- Numerical computations and matrix operations
+    \item \texttt{opencv-python} (cv2) -- Computer vision and image processing
+    \item \texttt{PyQt5} -- Graphical user interface
+    \item \texttt{matplotlib} -- 3D visualization and animation
+    \item \texttt{pyserial} -- Serial communication with Arduino
+\end{itemize}
+
+The Arduino firmware requires:
+\begin{itemize}
+    \item \texttt{Wire.h} -- I2C communication
+    \item \texttt{Adafruit\_PWMServoDriver} -- PCA9685 PWM driver control
+\end{itemize}
+
+\subsection{Conclusion}
+
+This integrated control system demonstrates the effective combination of computer vision with robotic kinematics for robot arm control. The modular architecture allows for easy extension and modification, while the PyQt5 GUI provides an intuitive interface for both manual control and automated path execution. The OpenCV-based vision module enables future development of visual servoing capabilities for automated object manipulation tasks.

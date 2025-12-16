@@ -1,104 +1,104 @@
-# 🤖 機械手臂智能控制系統
+# Robot Arm Intelligent Control System
 
-基於 PyQt5 和 OpenCV 的四軸機械手臂控制系統，整合運動學計算、軌跡規劃與視覺監控功能。
+A four-axis robotic arm control system based on PyQt5 and OpenCV, integrating kinematics calculation, trajectory planning, and visual monitoring features.
 
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![PyQt5](https://img.shields.io/badge/PyQt5-5.15+-green.svg)](https://pypi.org/project/PyQt5/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-4.5+-red.svg)](https://opencv.org/)
 
-## ✨ 功能特色
+## Features
 
-### 🎮 即時控制
-- **四軸伺服馬達控制**：即時滑桿控制 (範圍 20-160°)
-- **雙向同步**：滑桿調整時實體機械手臂同步移動
-- **Serial 通訊**：115200 baud，自動偵測 COM 埠
+### Real-time Control
+- **Four-axis Servo Motor Control**: Real-time slider control (range 20-160°)
+- **Bidirectional Synchronization**: Physical robot arm moves synchronously when adjusting sliders
+- **Serial Communication**: 115200 baud, automatic COM port detection
 
-### 📐 運動學系統
-- **DH 參數建模**：5 關節 DH 參數表（4 可控 + 1 末端校正）
-- **正向運動學**：即時計算末端效應器位置 (x, y, z)
-- **逆向運動學**：混合式網格搜尋 + 梯度下降演算法
-  - 初始網格：30° 間隔粗略搜尋
-  - 精細優化：2° 步進梯度下降
-  - 精度：< 5mm 誤差，100% 成功率
+### Kinematics System
+- **DH Parameter Modeling**: 5-joint DH parameter table (4 controllable + 1 end-effector correction)
+- **Forward Kinematics**: Real-time calculation of end-effector position (x, y, z)
+- **Inverse Kinematics**: Hybrid grid search + gradient descent algorithm
+  - Initial grid: 30° interval coarse search
+  - Fine optimization: 2° step gradient descent
+  - Accuracy: < 5mm error, 100% success rate
 
-### 🎯 軌跡規劃
-- **航點記錄**：記錄多個目標位置
-- **自動路徑規劃**：線性插值生成平滑軌跡
-- **軌跡執行**：500ms 間隔自動執行，可暫停/停止
-- **軌跡管理**：儲存/載入 JSON 格式軌跡檔
+### Trajectory Planning
+- **Waypoint Recording**: Record multiple target positions
+- **Automatic Path Planning**: Linear interpolation to generate smooth trajectories
+- **Trajectory Execution**: 500ms interval automatic execution, pause/stop supported
+- **Trajectory Management**: Save/load JSON format trajectory files
 
-### 📊 3D 視覺化
-- **即時 3D 顯示**：matplotlib 3D 動畫顯示手臂姿態
-- **座標軸顯示**：顯示各關節座標系與 DH 參數
-- **動態更新**：隨控制即時更新 3D 模型
+### 3D Visualization
+- **Real-time 3D Display**: matplotlib 3D animation showing arm pose
+- **Coordinate Axis Display**: Show each joint coordinate system and DH parameters
+- **Dynamic Update**: Real-time 3D model update with control
 
-### 📷 視覺監控
-- **攝影機整合**：即時監控機械手臂運動
-- **紅點追蹤**：HSV 色彩空間檢測紅色貼紙
-- **參數可調**：6 組滑桿調整 HSV 閾值
-- **位置顯示**：標示檢測點座標與數量
+### Visual Monitoring
+- **Camera Integration**: Real-time monitoring of robot arm movement
+- **Red Point Tracking**: HSV color space detection for red stickers
+- **Adjustable Parameters**: 6 sliders to adjust HSV thresholds
+- **Position Display**: Mark detected point coordinates and quantity
 
-## 🚀 快速開始
+## Quick Start
 
-### 安裝需求
+### Installation Requirements
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**主要依賴套件：**
+**Main Dependencies:**
 - PyQt5 >= 5.15
 - numpy >= 1.19
 - matplotlib >= 3.3
 - pyserial >= 3.5
 - opencv-python >= 4.5
 
-### 啟動程式
+### Launch Program
 
-**方式一：使用批次檔（推薦）**
+**Method 1: Using Batch File (Recommended)**
 ```bash
 start_controller.bat
 ```
 
-**方式二：直接執行**
+**Method 2: Direct Execution**
 ```bash
 python integrated_controller.py
 ```
 
-### Arduino 設定
+### Arduino Setup
 
-1. 上傳 `robot_arm_with_opencv.ino` 到 Arduino
-2. 確認使用 PCA9685 I2C 伺服驅動板
-3. 硬體連接：
+1. Upload `robot_arm_with_opencv.ino` to Arduino
+2. Confirm using PCA9685 I2C servo driver board
+3. Hardware connections:
    - SDA → Arduino SDA
    - SCL → Arduino SCL
-   - 4 個伺服馬達連接到 PCA9685
+   - 4 servo motors connected to PCA9685
 
-## 📖 使用指南
+## User Guide
 
-### 1️⃣ 運動學控制標籤
+### 1. Kinematics Control Tab
 
-**即時控制模式**
-- 拖曳滑桿調整各軸角度（20-160°）
-- 實體手臂同步移動
-- 觀察 DH 參數與末端位置變化
+**Real-time Control Mode**
+- Drag sliders to adjust each axis angle (20-160°)
+- Physical arm moves synchronously
+- Observe DH parameters and end-effector position changes
 
-**航點記錄與軌跡規劃**
-1. 調整手臂到目標位置
-2. 點擊「記錄當前位置」
-3. 重複步驟 1-2 記錄多個航點
-4. 點擊「規劃路徑」生成軌跡
-5. 觀察 3D 視覺化中的路徑
+**Waypoint Recording and Trajectory Planning**
+1. Adjust the arm to target position
+2. Click "Record Current Position"
+3. Repeat steps 1-2 to record multiple waypoints
+4. Click "Plan Path" to generate trajectory
+5. Observe the path in 3D visualization
 
-### 2️⃣ 軌跡執行標籤
+### 2. Trajectory Execution Tab
 
-**執行軌跡**
-1. 從運動學標籤點擊「載入到執行」
-2. 或使用「開啟檔案」載入 JSON 軌跡
-3. 點擊「開始執行」
-4. 使用暫停/停止/繼續控制執行
+**Execute Trajectory**
+1. From Kinematics tab, click "Load to Execution"
+2. Or use "Open File" to load JSON trajectory
+3. Click "Start Execution"
+4. Use pause/stop/continue to control execution
 
-**軌跡格式（JSON）**
+**Trajectory Format (JSON)**
 ```json
 {
   "waypoints": [
@@ -108,132 +108,132 @@ python integrated_controller.py
 }
 ```
 
-### 3️⃣ 視覺監控標籤
+### 3. Visual Monitoring Tab
 
-**啟動視覺監控**
-1. 選擇攝影機 ID（預設 0）
-2. 點擊「開啟攝影機」
-3. 調整 HSV 閾值以精確檢測紅點
-   - H 下限：0，上限：10（紅色色相）
-   - S 下限：100，上限：255（飽和度）
-   - V 下限：100，上限：255（亮度）
+**Start Visual Monitoring**
+1. Select camera ID (default 0)
+2. Click "Open Camera"
+3. Adjust HSV thresholds for precise red point detection
+   - H lower: 0, upper: 10 (red hue)
+   - S lower: 100, upper: 255 (saturation)
+   - V lower: 100, upper: 255 (brightness)
 
-**紅點貼紙建議**
-- 在關節位置貼上紅色圓點貼紙
-- 避免背景有紅色干擾
-- 適當調整光源以提高檢測準確度
+**Red Point Sticker Recommendations**
+- Place red circular stickers at joint positions
+- Avoid red interference in the background
+- Adjust lighting appropriately to improve detection accuracy
 
-## 🎯 運動學參數
+## Kinematics Parameters
 
-### DH 參數表（5 關節）
+### DH Parameter Table (5 Joints)
 
-| 關節 | θ (deg) | d (mm) | a (mm) | α (deg) | 說明 |
-|------|---------|--------|--------|---------|------|
-| 1 | θ₁ | 77 | 0 | 90 | 底座旋轉（伺服 1）|
-| 2 | θ₂ + 90 | 0 | 105 | 0 | 大臂俯仰（伺服 2，反向）|
-| 3 | θ₃ | 0 | 98 | 0 | 小臂俯仰（伺服 3）|
-| 4 | θ₄ | 0 | 76 | 0 | 末端俯仰（伺服 4，反向）|
-| 5 | -90 | 163 | 0 | 0 | 末端校正 |
+| Joint | θ (deg) | d (mm) | a (mm) | α (deg) | Description |
+|-------|---------|--------|--------|---------|-------------|
+| 1 | θ₁ | 77 | 0 | 90 | Base rotation (Servo 1) |
+| 2 | θ₂ + 90 | 0 | 105 | 0 | Upper arm pitch (Servo 2, reversed) |
+| 3 | θ₃ | 0 | 98 | 0 | Forearm pitch (Servo 3) |
+| 4 | θ₄ | 0 | 76 | 0 | End-effector pitch (Servo 4, reversed) |
+| 5 | -90 | 163 | 0 | 0 | End-effector correction |
 
-**註：** 軸 2 和軸 4 有方向反轉映射
+**Note:** Axes 2 and 4 have direction reversal mapping
 
-### 伺服馬達限制
-- **角度範圍**：20° - 160°
-- **初始位置**：90°（中立位置）
-- **控制精度**：1°
-- **移動速度**：約 0.1 秒/60°
+### Servo Motor Limits
+- **Angle Range**: 20° - 160°
+- **Initial Position**: 90° (neutral position)
+- **Control Precision**: 1°
+- **Movement Speed**: Approximately 0.1 sec/60°
 
-## 📁 專案結構
+## Project Structure
 
 ```
 robot_arm_with_opencv/
-├── integrated_controller.py    # 主控制程式（PyQt5 介面）
-├── kinematics_control.py       # 運動學計算模組
-├── robot_arm_with_opencv.ino   # Arduino 韌體
-├── requirements.txt            # Python 依賴套件
-├── start_controller.bat        # 啟動腳本
-├── README.md                   # 本文件
-├── docs/                       # 文件資料夾
-│   └── KINEMATICS_README.md   # 運動學詳細說明
-├── tests/                      # 測試與除錯工具
-│   ├── test_kinematics.py     # 運動學測試
-│   ├── test_simple_ik.py      # 逆運動學測試
-│   ├── analyze_kinematics.py  # 運動學分析
-│   ├── debug_fk.py            # 正運動學除錯
-│   ├── 01.json                # 測試軌跡 1
-│   └── test.json              # 測試軌跡 2
-└── legacy/                     # 舊版程式碼
-    └── robot_arm_controller.py # 第一版控制器
+├── integrated_controller.py    # Main control program (PyQt5 interface)
+├── kinematics_control.py       # Kinematics calculation module
+├── robot_arm_with_opencv.ino   # Arduino firmware
+├── requirements.txt            # Python dependencies
+├── start_controller.bat        # Startup script
+├── README.md                   # This document
+├── docs/                       # Documentation folder
+│   └── KINEMATICS_README.md   # Detailed kinematics documentation
+├── tests/                      # Tests and debugging tools
+│   ├── test_kinematics.py     # Kinematics tests
+│   ├── test_simple_ik.py      # Inverse kinematics tests
+│   ├── analyze_kinematics.py  # Kinematics analysis
+│   ├── debug_fk.py            # Forward kinematics debugging
+│   ├── 01.json                # Test trajectory 1
+│   └── test.json              # Test trajectory 2
+└── legacy/                     # Legacy code
+    └── robot_arm_controller.py # First version controller
 ```
 
-## 🔧 Arduino 通訊協定
+## Arduino Communication Protocol
 
-### 命令格式
+### Command Format
 ```
 angle1,angle2,angle3,angle4\n
 ```
 
-### 範例
+### Example
 ```
 90,45,120,60\n
 ```
-表示：伺服 1 → 90°，伺服 2 → 45°，伺服 3 → 120°，伺服 4 → 60°
+Meaning: Servo 1 → 90°, Servo 2 → 45°, Servo 3 → 120°, Servo 4 → 60°
 
-### Arduino 回應
+### Arduino Response
 ```
 OK: Motor angles set
 ```
 
-## 🐛 故障排除
+## Troubleshooting
 
-### 問題：無法連接 Arduino
-- 檢查 COM 埠是否正確
-- 確認 Arduino 已上傳韌體
-- 檢查 USB 線連接
+### Problem: Cannot Connect to Arduino
+- Check if COM port is correct
+- Confirm Arduino firmware is uploaded
+- Check USB cable connection
 
-### 問題：逆運動學失敗
-- 目標位置可能超出工作空間
-- 檢查 DH 參數設定
-- 查看日誌記錄中的錯誤訊息
+### Problem: Inverse Kinematics Failed
+- Target position may be outside workspace
+- Check DH parameter settings
+- View error messages in log records
 
-### 問題：視覺監控無法檢測紅點
-- 調整 HSV 閾值參數
-- 改善光源環境
-- 使用更鮮豔的紅色貼紙
-- 移除背景紅色干擾
+### Problem: Visual Monitoring Cannot Detect Red Points
+- Adjust HSV threshold parameters
+- Improve lighting environment
+- Use brighter red stickers
+- Remove red interference from background
 
-### 問題：手臂移動方向錯誤
-- 已在程式中進行軸 2、4 方向反轉
-- 如需調整，修改 `get_dh_params()` 函數
+### Problem: Arm Moves in Wrong Direction
+- Axes 2 and 4 direction reversal is already implemented in the program
+- If adjustment is needed, modify the `get_dh_params()` function
 
-## 📝 更新日誌
+## Changelog
 
 ### v2.0 (2025-12-01)
-- ✅ 整合視覺監控功能（OpenCV）
-- ✅ 新增紅點追蹤與 HSV 參數調整
-- ✅ 完善軌跡執行系統（500ms 間隔）
-- ✅ 修正逆運動學演算法（網格搜尋 + 梯度下降）
-- ✅ 修正軸 2、4 方向映射問題
-- ✅ 改善 3D 動畫效能與穩定性
+- Integrated visual monitoring feature (OpenCV)
+- Added red point tracking and HSV parameter adjustment
+- Improved trajectory execution system (500ms interval)
+- Fixed inverse kinematics algorithm (grid search + gradient descent)
+- Fixed axes 2 and 4 direction mapping issues
+- Improved 3D animation performance and stability
 
 ### v1.0
-- ✅ 基礎 Serial 控制
-- ✅ PyQt5 圖形介面
-- ✅ DH 參數運動學系統
-- ✅ 軌跡規劃與記錄功能
+- Basic Serial control
+- PyQt5 graphical interface
+- DH parameter kinematics system
+- Trajectory planning and recording features
 
-## 📄 授權
+## License
 
-本專案為教育與研究用途。
+This project is for educational and research purposes.
 
-## 👨‍💻 開發者
+## Developer
 
-建立於 2025 年，使用 Python + PyQt5 + OpenCV 開發。
+Created in 2025, developed using Python + PyQt5 + OpenCV.
 
 ---
 
-**注意事項：**
-1. 首次連接 Arduino 需等待 2 秒初始化
-2. 關閉程式前會自動斷開 Serial 連接與攝影機
-3. 建議在良好光源環境下使用視覺監控功能
-4. 執行軌跡前請確保手臂周圍無障礙物
+**Important Notes:**
+1. First Arduino connection requires 2 seconds for initialization
+2. Program automatically disconnects Serial connection and camera when closing
+3. Recommended to use visual monitoring feature under good lighting conditions
+4. Ensure no obstacles around the arm before executing trajectory
